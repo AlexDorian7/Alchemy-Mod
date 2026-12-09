@@ -34,5 +34,12 @@ versionRange = "[13.0.11,)"
 ordering = "AFTER"
 side = "BOTH"
 
+[[dependencies.alchemy]]
+modId="fusion"
+type="required"
+versionRange="[1.3.16,)"
+ordering="NONE"
+side="CLIENT"
+
 [[mixins]]
 config = "alchemy.mixins.json"

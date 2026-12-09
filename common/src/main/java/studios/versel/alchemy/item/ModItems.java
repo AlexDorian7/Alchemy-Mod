@@ -27,6 +27,10 @@ public class ModItems {
     public static final RegistrySupplier<BlockItem> ALCHEMY_BLOCK =
             item("alchemy_block", blockItem(ModBlocks.ALCHEMY_BLOCK));
 
+    public static final RegistrySupplier<BlockItem> ALCHEMY_GLASS =
+            item("alchemy_glass", blockItem(ModBlocks.ALCHEMY_GLASS));
+
+
     public static final RegistrySupplier<BlockItem> ALCHEMY_PORT =
             item("alchemy_port", blockItem(ModBlocks.ALCHEMY_PORT));
 
@@ -49,17 +53,11 @@ public class ModItems {
     public static final RegistrySupplier<Item> RAW_MITHRIL = item("raw_mithril", Item::new);
     public static final RegistrySupplier<Item> MITHRIL_INGOT = item("mithril_ingot", Item::new);
 
+    public static final RegistrySupplier<ArchitecturyBucketItem> LIQUID_STARLIGHT_BUCKET = item("liquid_starlight_bucket", bucketItem(ModFluids.LIQUID_STARLIGHT_STILL));
+    public static final RegistrySupplier<BlockItem> LIQUID_STARLIGHT = item("liquid_starlight", blockItem(ModBlocks.LIQUID_STARLIGHT_FLUID_BLOCK));
+
     public static final RegistrySupplier<ArchitecturyBucketItem> MOLTEN_MITHRIL_BUCKET = item("molten_mithril_bucket", bucketItem(ModFluids.MOLTEN_MITHRIL_STILL));
     public static final RegistrySupplier<BlockItem> MOLTEN_MITHRIL = item("molten_mithril", blockItem(ModBlocks.MOLTEN_MITHRIL_FLUID_BLOCK));
-
-    public static final RegistrySupplier<ArchitecturyBucketItem> MOLTEN_IRON_BUCKET = item("molten_iron_bucket", bucketItem(ModFluids.MOLTEN_IRON_STILL));
-    public static final RegistrySupplier<BlockItem> MOLTEN_IRON = item("molten_iron", blockItem(ModBlocks.MOLTEN_IRON_FLUID_BLOCK));
-
-    public static final RegistrySupplier<ArchitecturyBucketItem> MOLTEN_COPPER_BUCKET = item("molten_copper_bucket", bucketItem(ModFluids.MOLTEN_COPPER_STILL));
-    public static final RegistrySupplier<BlockItem> MOLTEN_COPPER = item("molten_copper", blockItem(ModBlocks.MOLTEN_COPPER_FLUID_BLOCK));
-
-    public static final RegistrySupplier<ArchitecturyBucketItem> MOLTEN_GOLD_BUCKET = item("molten_gold_bucket", bucketItem(ModFluids.MOLTEN_GOLD_STILL));
-    public static final RegistrySupplier<BlockItem> MOLTEN_GOLD = item("molten_gold", blockItem(ModBlocks.MOLTEN_GOLD_FLUID_BLOCK));
 
 
     public static Function<Item.Properties, BlockItem> blockItem(

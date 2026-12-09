@@ -2,7 +2,10 @@ package studios.versel.alchemy.fabric;
 
 import net.fabricmc.api.ModInitializer;
 
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.minecraft.client.renderer.RenderType;
 import studios.versel.alchemy.CommonAlchemy;
+import studios.versel.alchemy.block.ModBlocks;
 
 public final class AlchemyMod implements ModInitializer {
     @Override
@@ -15,5 +18,6 @@ public final class AlchemyMod implements ModInitializer {
         CommonAlchemy.init();
 
         FabricStorage.register();
+
     }
 }

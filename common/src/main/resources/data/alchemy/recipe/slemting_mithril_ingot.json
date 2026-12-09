@@ -4,7 +4,7 @@
         "item": "alchemy:raw_mithril"
     },
     "result": {
-        "item": "alchemy:mithril_ingot",
-        "count": 1
-    }
+        "id": "alchemy:mithril_ingot"
+    },
+    "experience": 3
 }

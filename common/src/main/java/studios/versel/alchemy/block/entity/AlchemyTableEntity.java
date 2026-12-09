@@ -2,11 +2,18 @@ package studios.versel.alchemy.block.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
 import studios.versel.alchemy.menu.AlchemyMenu;
 
 public class AlchemyTableEntity extends BlockEntity {
@@ -20,10 +27,12 @@ public class AlchemyTableEntity extends BlockEntity {
 
         BlockPos leftPortPos = AlchemyMenu.getLeftPortPos(worldPosition, facing);
         BlockPos rightPortPos = AlchemyMenu.getRightPortPos(worldPosition, facing);
+        BlockPos fuelPortPos = AlchemyMenu.getFuelPortPos(worldPosition, facing);
 
         BlockPos[] portPositions = {
                 leftPortPos,
-                rightPortPos
+                rightPortPos,
+                fuelPortPos
         };
 
         return new ContainerData() {
@@ -78,4 +87,28 @@ public class AlchemyTableEntity extends BlockEntity {
             }
         };
     }
+
+    private void setChangedAndSync() {
+        setChanged();
+
+        if (level != null) {
+            level.sendBlockUpdated(
+                    worldPosition,
+                    getBlockState(),
+                    getBlockState(),
+                    Block.UPDATE_ALL
+            );
+        }
+    }
+
+    @Override
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
 }

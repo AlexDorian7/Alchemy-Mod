@@ -4,6 +4,7 @@ import studios.versel.alchemy.block.ModBlocks;
 import studios.versel.alchemy.block.entity.ModBlockEntities;
 import studios.versel.alchemy.creative.ModCreativeTabs;
 import studios.versel.alchemy.fluid.ModFluids;
+import studios.versel.alchemy.fluid.MoltenFluidEntries;
 import studios.versel.alchemy.item.ModItems;
 import studios.versel.alchemy.menu.ModMenus;
 import studios.versel.alchemy.multiblock.AlchemyStructure;
@@ -19,6 +20,8 @@ public class CommonAlchemy {
     // write the majority of your code here and load it from your loader specific projects. This example has some
     // code that gets invoked by the entry point of the loader specific projects.
     public static void init() {
+
+        MoltenFluidEntries.register();
 
         ModFluids.register();
         ModBlocks.register();

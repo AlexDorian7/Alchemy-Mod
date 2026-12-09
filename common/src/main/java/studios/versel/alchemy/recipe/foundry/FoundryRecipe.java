@@ -1,11 +1,16 @@
 package studios.versel.alchemy.recipe.foundry;
 
 import dev.architectury.fluid.FluidStack;
+import dev.architectury.platform.Platform;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jetbrains.annotations.Nullable;
 import studios.versel.alchemy.fluid.FluidTank;
 import studios.versel.alchemy.fluid.ModFluids;
+import studios.versel.alchemy.fluid.MoltenFluidEntries;
 import studios.versel.alchemy.item.ModItems;
 
 import java.util.ArrayList;
@@ -17,13 +22,24 @@ public record FoundryRecipe(Supplier<ItemStack> input, Supplier<FluidStack> outp
     private static final ArrayList<FoundryRecipe> registry = new ArrayList<>();
 
     public static final FoundryRecipe MOLTEN_MITHRIL = register(new FoundryRecipe(() -> ModItems.RAW_MITHRIL_BLOCK.get().getDefaultInstance(), () -> FluidStack.create(ModFluids.MOLTEN_MITHRIL_STILL.get(), FluidStack.bucketAmount()), 200, milibucketAmount(5)));
-    public static final FoundryRecipe MOLTEN_IRON = register(new FoundryRecipe(Items.IRON_BLOCK::getDefaultInstance, () -> FluidStack.create(ModFluids.MOLTEN_IRON_STILL.get(), FluidStack.bucketAmount()), 200, milibucketAmount(5)));
-    public static final FoundryRecipe MOLTEN_COPPER = register(new FoundryRecipe(Items.COPPER_BLOCK::getDefaultInstance, () -> FluidStack.create(ModFluids.MOLTEN_COPPER_STILL.get(), FluidStack.bucketAmount()), 200, milibucketAmount(5)));
-    public static final FoundryRecipe MOLTEN_GOLD = register(new FoundryRecipe(Items.GOLD_BLOCK::getDefaultInstance, () -> FluidStack.create(ModFluids.MOLTEN_GOLD_STILL.get(), FluidStack.bucketAmount()), 200, milibucketAmount(5)));
+    public static final FoundryRecipe MOLTEN_IRON = register(new FoundryRecipe(Items.IRON_BLOCK::getDefaultInstance, () -> FluidStack.create(MoltenFluidEntries.ENTRIES.get("iron").getSource(), FluidStack.bucketAmount()), 200, milibucketAmount(5)));
+    public static final FoundryRecipe MOLTEN_COPPER = register(new FoundryRecipe(Items.COPPER_BLOCK::getDefaultInstance, () -> FluidStack.create(MoltenFluidEntries.ENTRIES.get("copper").getSource(), FluidStack.bucketAmount()), 200, milibucketAmount(5)));
+    public static final FoundryRecipe MOLTEN_GOLD = register(new FoundryRecipe(Items.GOLD_BLOCK::getDefaultInstance, () -> FluidStack.create(MoltenFluidEntries.ENTRIES.get("gold").getSource(), FluidStack.bucketAmount()), 200, milibucketAmount(5)));
+
+    @Nullable
+    public static final FoundryRecipe MOLTEN_ZINC = register(new FoundryRecipe(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("create", "zinc_block"))::getDefaultInstance, () -> FluidStack.create(MoltenFluidEntries.ENTRIES.get("zinc").getSource(), FluidStack.bucketAmount()), 200, milibucketAmount(5)), "create");
 
     private static FoundryRecipe register(FoundryRecipe foundryRecipe) {
         registry.add(foundryRecipe);
         return foundryRecipe;
+    }
+
+    private static @Nullable FoundryRecipe register(FoundryRecipe foundryRecipe, String requireMod) {
+        if (Platform.isModLoaded(requireMod)) {
+            registry.add(foundryRecipe);
+            return foundryRecipe;
+        }
+        return null;
     }
 
     public static List<FoundryRecipe> getRecipes() {

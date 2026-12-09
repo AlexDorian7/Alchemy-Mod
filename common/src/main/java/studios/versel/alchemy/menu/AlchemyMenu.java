@@ -55,14 +55,26 @@ public class AlchemyMenu extends AbstractContainerMenu {
 
     public static BlockPos getLeftPortPos(BlockPos tablePos, Direction facing) {
         return tablePos
-                .relative(Direction.DOWN)
+                .relative(facing.getOpposite())
+                .relative(facing.getOpposite())
+                .relative(facing.getCounterClockWise())
                 .relative(facing.getCounterClockWise());
     }
 
     public static BlockPos getRightPortPos(BlockPos tablePos, Direction facing) {
         return tablePos
-                .relative(Direction.DOWN)
+                .relative(facing.getOpposite())
+                .relative(facing.getOpposite())
+                .relative(facing.getClockWise())
                 .relative(facing.getClockWise());
+    }
+
+    public static BlockPos getFuelPortPos(BlockPos tablePos, Direction facing) {
+        return tablePos
+                .relative(facing.getOpposite())
+                .relative(facing.getOpposite())
+                .relative(facing.getOpposite())
+                .relative(facing.getOpposite());
     }
 
     private static final int VALUES_PER_PORT = 9;

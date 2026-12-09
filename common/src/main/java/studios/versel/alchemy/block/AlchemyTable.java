@@ -27,7 +27,7 @@ import studios.versel.alchemy.menu.AlchemyMenu;
 import studios.versel.alchemy.multiblock.AlchemyStructure;
 import studios.versel.alchemy.multiblock.MultiblockManager;
 
-public class AlchemyTable extends VisibleMultiblockEntityBlock {
+public class AlchemyTable extends MultiblockEntityBlock {
 
     public static final MapCodec<AlchemyTable> CODEC = simpleCodec(AlchemyTable::new);
 
@@ -75,11 +75,6 @@ public class AlchemyTable extends VisibleMultiblockEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new AlchemyTableEntity(pos, state);
-    }
-
-    @Override
-    protected @NotNull RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
     }
 
     @Override

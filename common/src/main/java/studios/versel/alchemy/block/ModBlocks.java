@@ -1,5 +1,6 @@
 package studios.versel.alchemy.block;
 
+import dev.architectury.core.block.ArchitecturyLiquidBlock;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ import java.util.function.Supplier;
 
 public final class ModBlocks {
 
-    private static final DeferredRegister<Block> BLOCKS =
+    public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(Constants.MOD_ID, Registries.BLOCK);
 
     // Block properties
@@ -61,7 +62,8 @@ public final class ModBlocks {
 
     // Block registration
     public static final RegistrySupplier<AlchemyTable> ALCHEMY_TABLE = BLOCKS.register("alchemy_table", () -> new AlchemyTable(alchemyProperties()));
-    public static final RegistrySupplier<MultiblockBlock> ALCHEMY_BLOCK = BLOCKS.register("alchemy_block", () -> new MultiblockBlock(alchemyProperties()));
+    public static final RegistrySupplier<MultiblockBlock> ALCHEMY_BLOCK = BLOCKS.register("alchemy_block", () -> new VisibleMultiblockBlock(alchemyProperties()));
+    public static final RegistrySupplier<MultiblockBlock> ALCHEMY_GLASS = BLOCKS.register("alchemy_glass", () -> new VisibleMultiblockBlock(alchemyProperties().sound(SoundType.GLASS)));
     public static final RegistrySupplier<AlchemyPort> ALCHEMY_PORT = BLOCKS.register("alchemy_port", () -> new AlchemyPort(alchemyProperties()));
 
     public static final RegistrySupplier<FoundryBlock> FOUNDRY = BLOCKS.register("foundry", () -> new FoundryBlock(foundryProperties()));
@@ -77,6 +79,23 @@ public final class ModBlocks {
     public static final RegistrySupplier<Block> RAW_MITHRIL_BLOCK = BLOCKS.register("raw_mithril_block", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(5.0F, 6.0F)));
 
 
+    public static final RegistrySupplier<ArchitecturyLiquidBlock> LIQUID_STARLIGHT_FLUID_BLOCK =
+            BLOCKS.register(
+                    "liquid_starlight",
+                    () -> new ArchitecturyLiquidBlock(
+                            ModFluids.LIQUID_STARLIGHT_STILL,
+                            BlockBehaviour.Properties.of()
+                                    .liquid()
+                                    .noLootTable()
+                                    .noCollission()
+                                    .replaceable()
+                                    .pushReaction(PushReaction.DESTROY)
+                                    .sound(SoundType.EMPTY)
+                                    .mapColor(MapColor.WOOL)
+                                    .strength(100)
+                                    .lightLevel(state -> 15)
+                    )
+            );
 
     public static final RegistrySupplier<MoltenLiquidBlock> MOLTEN_MITHRIL_FLUID_BLOCK =
             BLOCKS.register(
@@ -96,65 +115,6 @@ public final class ModBlocks {
                                     .lightLevel(state -> 15)
                     )
             );
-
-    public static final RegistrySupplier<MoltenLiquidBlock> MOLTEN_IRON_FLUID_BLOCK =
-            BLOCKS.register(
-                    "molten_iron",
-                    () -> new MoltenLiquidBlock(
-                            ModFluids.MOLTEN_IRON_STILL,
-                            () -> Blocks.RAW_IRON_BLOCK,
-                            BlockBehaviour.Properties.of()
-                                    .liquid()
-                                    .noLootTable()
-                                    .noCollission()
-                                    .replaceable()
-                                    .pushReaction(PushReaction.DESTROY)
-                                    .sound(SoundType.EMPTY)
-                                    .mapColor(MapColor.COLOR_RED)
-                                    .strength(100)
-                                    .lightLevel(state -> 15)
-                    )
-            );
-
-    public static final RegistrySupplier<MoltenLiquidBlock> MOLTEN_COPPER_FLUID_BLOCK =
-            BLOCKS.register(
-                    "molten_copper",
-                    () -> new MoltenLiquidBlock(
-                            ModFluids.MOLTEN_COPPER_STILL,
-                            () -> Blocks.RAW_COPPER_BLOCK,
-                            BlockBehaviour.Properties.of()
-                                    .liquid()
-                                    .noLootTable()
-                                    .noCollission()
-                                    .replaceable()
-                                    .pushReaction(PushReaction.DESTROY)
-                                    .sound(SoundType.EMPTY)
-                                    .mapColor(MapColor.COLOR_ORANGE)
-                                    .strength(100)
-                                    .lightLevel(state -> 15)
-                    )
-            );
-
-    public static final RegistrySupplier<MoltenLiquidBlock> MOLTEN_GOLD_FLUID_BLOCK =
-            BLOCKS.register(
-                    "molten_gold",
-                    () -> new MoltenLiquidBlock(
-                            ModFluids.MOLTEN_GOLD_STILL,
-                            () -> Blocks.RAW_GOLD_BLOCK,
-                            BlockBehaviour.Properties.of()
-                                    .liquid()
-                                    .noLootTable()
-                                    .noCollission()
-                                    .replaceable()
-                                    .pushReaction(PushReaction.DESTROY)
-                                    .sound(SoundType.EMPTY)
-                                    .mapColor(MapColor.GOLD)
-                                    .strength(100)
-                                    .lightLevel(state -> 15)
-                    )
-            );
-
-
 
 
     private static boolean never(

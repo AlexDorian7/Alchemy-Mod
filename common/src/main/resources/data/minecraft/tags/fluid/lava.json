@@ -8,6 +8,12 @@
     "alchemy:molten_copper",
     "alchemy:flowing_molten_copper",
     "alchemy:molten_gold",
-    "alchemy:flowing_molten_gold"
+    "alchemy:flowing_molten_gold",
+    "alchemy:molten_diamond",
+    "alchemy:flowing_molten_diamond",
+    "alchemy:molten_emerald",
+    "alchemy:flowing_molten_emerald",
+    "alchemy:molten_redstone",
+    "alchemy:flowing_molten_redstone"
   ]
 }

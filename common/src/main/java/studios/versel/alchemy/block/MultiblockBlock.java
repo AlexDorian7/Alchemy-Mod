@@ -1,6 +1,7 @@
 package studios.versel.alchemy.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -87,5 +88,11 @@ public class MultiblockBlock extends Block {
     @Override
     protected @NotNull RenderShape getRenderShape(BlockState state) {
         return state.getValue(ModBlockProperties.COMPLETED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+    }
+
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+        return adjacentState.is(this) ||
+                super.skipRendering(state, adjacentState, direction);
     }
 }

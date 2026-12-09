@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 public class MoltenLiquidBlock extends ArchitecturyLiquidBlock {
@@ -20,6 +21,10 @@ public class MoltenLiquidBlock extends ArchitecturyLiquidBlock {
 
     public MoltenLiquidBlock(Supplier<? extends FlowingFluid> fluid, Supplier<Block> sourceBlock, Properties properties) {
         this(fluid, sourceBlock, () -> Blocks.COBBLESTONE, properties);
+    }
+
+    public MoltenLiquidBlock(Supplier<? extends FlowingFluid> fluid, Supplier<Block> sourceBlock, Optional<Supplier<Block>> flowBlock, Properties properties) {
+        this(fluid, sourceBlock, flowBlock.orElseGet(() -> () -> Blocks.COBBLESTONE), properties);
     }
 
     public MoltenLiquidBlock(Supplier<? extends FlowingFluid> fluid, Supplier<Block> sourceBlock, Supplier<Block> flowBlock, Properties properties) {

@@ -5,6 +5,8 @@ import dev.architectury.registry.client.rendering.ColorHandlerRegistry;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.world.item.Item;
 import studios.versel.alchemy.fluid.ModFluids;
+import studios.versel.alchemy.fluid.MoltenFluidEntries;
+import studios.versel.alchemy.fluid.MoltenFluidEntry;
 import studios.versel.alchemy.item.ModItems;
 
 import java.util.HashMap;
@@ -16,12 +18,16 @@ public class ItemColors {
     static {
         COLORS.put(ModItems.MOLTEN_MITHRIL_BUCKET, ModFluids.MOLTEN_MITHRIL_ATTRIBUTES.getColor());
         COLORS.put(ModItems.MOLTEN_MITHRIL, ModFluids.MOLTEN_MITHRIL_ATTRIBUTES.getColor());
-        COLORS.put(ModItems.MOLTEN_IRON_BUCKET, ModFluids.MOLTEN_IRON_ATTRIBUTES.getColor());
-        COLORS.put(ModItems.MOLTEN_IRON, ModFluids.MOLTEN_IRON_ATTRIBUTES.getColor());
-        COLORS.put(ModItems.MOLTEN_COPPER_BUCKET, ModFluids.MOLTEN_COPPER_ATTRIBUTES.getColor());
-        COLORS.put(ModItems.MOLTEN_COPPER, ModFluids.MOLTEN_COPPER_ATTRIBUTES.getColor());
-        COLORS.put(ModItems.MOLTEN_GOLD_BUCKET, ModFluids.MOLTEN_GOLD_ATTRIBUTES.getColor());
-        COLORS.put(ModItems.MOLTEN_GOLD, ModFluids.MOLTEN_GOLD_ATTRIBUTES.getColor());
+
+        COLORS.put(ModItems.LIQUID_STARLIGHT_BUCKET, ModFluids.LIQUID_STARLIGHT_ATTRIBUTES.getColor());
+        COLORS.put(ModItems.LIQUID_STARLIGHT, ModFluids.LIQUID_STARLIGHT_ATTRIBUTES.getColor());
+
+        for (MoltenFluidEntry entry : MoltenFluidEntries.ENTRIES.values()) {
+            COLORS.put(entry.getBucket(), entry.getColor());
+            COLORS.put(entry.getBlockItem(), entry.getColor());
+        }
+
+
     }
 
 
