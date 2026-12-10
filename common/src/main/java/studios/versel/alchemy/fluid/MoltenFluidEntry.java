@@ -5,12 +5,11 @@ import dev.architectury.core.fluid.ArchitecturyFlowingFluid;
 import dev.architectury.core.item.ArchitecturyBucketItem;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
 import studios.versel.alchemy.block.ModBlocks;
 import studios.versel.alchemy.block.MoltenLiquidBlock;
 import studios.versel.alchemy.item.ModItems;
@@ -31,40 +30,56 @@ public class MoltenFluidEntry {
     private RegistrySupplier<ArchitecturyBucketItem> bucket;
     private final RegistrySupplier<BlockItem> blockItem;
 
-    public MoltenFluidEntry(String name, int color, Supplier<Block> solidBlock) {
-        this(name, color, solidBlock, null, null);
-    }
+    public MoltenFluidEntry(MoltenFluidEntrySettings settings) {
+        this.name = settings.name();
+        this.color = settings.color();
 
-    public MoltenFluidEntry(String name, int color, Supplier<Block> solidBlock, @Nullable Supplier<Block> flowingBlock, @Nullable ColoredFluid coloredFluid) {
-        this.name = name;
-        this.color = color;
-
-        attributes = (MoltenFluidExtendedAttributes) new MoltenFluidExtendedAttributes(this::getFlowing, this::getSource, this.color, coloredFluid).bucketItemSupplier(() -> ModItems.asItem(bucket)).blockSupplier(() -> block);
+        attributes = (MoltenFluidExtendedAttributes) new MoltenFluidExtendedAttributes(this::getFlowing, this::getSource, this.color, settings.coloredFluid()).bucketItemSupplier(() -> ModItems.asItem(bucket)).blockSupplier(() -> block);
 
         molten = ModFluids.FLUIDS.register("molten_" + name, () -> new ArchitecturyFlowingFluid.Source(attributes));
         moltenFlowing = ModFluids.FLUIDS.register("flowing_molten_" + name, () -> new ArchitecturyFlowingFluid.Flowing(attributes));
 
-        block = ModBlocks.BLOCKS.register(
-                "molten_" + name,
-                () -> new MoltenLiquidBlock(
-                        molten,
-                        solidBlock,
-                        Optional.ofNullable(flowingBlock),
-                        BlockBehaviour.Properties.of()
-                                .liquid()
-                                .noLootTable()
-                                .noCollission()
-                                .replaceable()
-                                .pushReaction(PushReaction.DESTROY)
-                                .sound(SoundType.EMPTY)
-                                .mapColor(MapColor.COLOR_CYAN)
-                                .strength(100)
-                                .lightLevel(state -> 15)
-                )
-        );
+        if (settings.blockClass() == null) {
+            block = ModBlocks.BLOCKS.register(
+                    "molten_" + name,
+                    () -> new MoltenLiquidBlock(
+                            molten,
+                            settings.solidBlock(),
+                            Optional.ofNullable(settings.flowingBlock()),
+                            getProperties()
+                    )
+            );
+        } else {
+            block = ModBlocks.BLOCKS.register(
+                    "molten_" + name,
+                    () -> {
+                        try {
+                            return settings.blockClass().getConstructor(Supplier.class, Supplier.class, Optional.class, BlockBehaviour.Properties.class).newInstance(molten,
+                                    settings.solidBlock(),
+                                    Optional.ofNullable(settings.flowingBlock()),
+                                    getProperties());
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+            );
+        }
         bucket = ModItems.item("molten_" + name + "_bucket" , ModItems.bucketItem(molten));
         blockItem = ModItems.item("molten_" + name , ModItems.blockItem(block));
 
+    }
+
+    private static BlockBehaviour.@NotNull Properties getProperties() {
+        return BlockBehaviour.Properties.of()
+                .liquid()
+                .noLootTable()
+                .noCollission()
+                .replaceable()
+                .pushReaction(PushReaction.DESTROY)
+                .sound(SoundType.EMPTY)
+                .mapColor(MapColor.COLOR_CYAN)
+                .strength(100)
+                .lightLevel(state -> 15);
     }
 
     public ArchitecturyFlowingFluid.Source getSource() {
