@@ -18,16 +18,23 @@ import studios.versel.alchemy.menu.AlchemyMenu;
 
 public class AlchemyTableEntity extends BlockEntity {
 
+    public BlockPos leftPortPos;
+    public BlockPos rightPortPos;
+    public BlockPos fuelPortPos;
+
     public AlchemyTableEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ALCHEMY_TABLE.get(), pos, state);
+
+        Direction facing = getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+        leftPortPos = AlchemyMenu.getLeftPortPos(worldPosition, facing);
+        rightPortPos = AlchemyMenu.getRightPortPos(worldPosition, facing);
+        fuelPortPos = AlchemyMenu.getFuelPortPos(worldPosition, facing);
     }
 
     public ContainerData createMenuData() {
-        Direction facing = getBlockState().getValue(HorizontalDirectionalBlock.FACING);
 
-        BlockPos leftPortPos = AlchemyMenu.getLeftPortPos(worldPosition, facing);
-        BlockPos rightPortPos = AlchemyMenu.getRightPortPos(worldPosition, facing);
-        BlockPos fuelPortPos = AlchemyMenu.getFuelPortPos(worldPosition, facing);
+
+
 
         BlockPos[] portPositions = {
                 leftPortPos,

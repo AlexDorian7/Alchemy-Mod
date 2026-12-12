@@ -26,6 +26,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,9 +34,11 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import studios.versel.alchemy.Constants;
 import studios.versel.alchemy.block.ModBlocks;
+import studios.versel.alchemy.block.entity.AlchemyPortEntity;
 import studios.versel.alchemy.block.entity.AlchemyTableEntity;
 import studios.versel.alchemy.block.entity.FoundryBlockEntity;
 import studios.versel.alchemy.block.entity.FoundryPortEntity;
@@ -52,8 +55,7 @@ import java.util.function.Supplier;
 public class AlchemyTableEntityRenderer
         implements BlockEntityRenderer<AlchemyTableEntity> {
 
-    private static final float tenL = 3/16f;
-    private static final float tenH = 13/16f;
+    private static final Quaternionf ISO = new Quaternionf().rotateTo(new Vector3f(1).normalize(), new Vector3f(0,1,0));
 
 
     private final ItemRenderer itemRenderer;
@@ -127,6 +129,11 @@ public class AlchemyTableEntityRenderer
         RenderUtils.renderPart(poseStack.last(), vertexConsumer, new Vector3f(0, -24, -24), new Vector3f(8, 24, 24), 1, 1, 1, 1, pipe);
         poseStack.popPose();
 
+        if (blockEntity.getLevel().getBlockEntity(blockEntity.fuelPortPos) != null && blockEntity.getLevel().getBlockEntity(blockEntity.fuelPortPos) instanceof AlchemyPortEntity alchemyPortEntity)
+            renderFuel(poseStack, bufferSource, blockEntity.getLevel(), blockEntity.getBlockPos(), packedLight, packedOverlay, alchemyPortEntity.getTank());
+
+        renderMagic(poseStack, bufferSource, null, null, packedLight, packedOverlay, null, null);
+
         poseStack.pushPose();
         poseStack.translate(-1.5f, -1.5f, 2.125);
         renderScreen(poseStack, bufferSource, packedLight, packedOverlay);
@@ -136,15 +143,34 @@ public class AlchemyTableEntityRenderer
 
     }
 
+    private void renderMagic(PoseStack poseStack, MultiBufferSource buffer, BlockAndTintGetter level, BlockPos pos, int packedLight, int packedOverlay, FluidTank rightTank, FluidTank leftTank) {
+        poseStack.pushPose();
+        poseStack.mulPose(ISO);
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.translucent());
+        RenderUtils.renderPart(poseStack.last(), vertexConsumer, new Vector3f(-8), new Vector3f(8), 1, 1, 1, 1, TextureAtlasCube.fromAtlas(TEXTURES, ResourceLocation.withDefaultNamespace("block/glass")));
+
+        poseStack.popPose();
+    }
+
+    private void renderFuel(PoseStack poseStack, MultiBufferSource buffer, BlockAndTintGetter level, BlockPos pos, int packedLight, int packedOverlay, FluidTank fuelTank) {
+        poseStack.pushPose();
+        poseStack.translate(0, -1.5f, 0); // move to bottom middle of glass
+        int tintColor = FluidSpriteHelper.getTintColor(fuelTank.getFluid().getFluid(), level, pos);
+        TextureAtlasSprite stillSprite = FluidSpriteHelper.getStillSprite(fuelTank.getFluid().getFluid());
+        TextureAtlasSprite flowSprite = FluidSpriteHelper.getFlowSprite(fuelTank.getFluid().getFluid());
+        RenderFluidUtils.renderFluidVolume(poseStack, buffer, stillSprite, flowSprite, tintColor, packedLight, packedOverlay, -1.5f, 1.5f, 0, (float) fuelTank.getAmount() / fuelTank.getCapacity(), -1.5f, 1.5f);
+        poseStack.popPose();
+    }
+
     private void renderScreen(PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.gui());
-        vertexConsumer.addVertex(poseStack.last(), 0,0,0).setColor(0xFF000000).setOverlay(packedOverlay).setLight(packedLight); // render black rect
-        vertexConsumer.addVertex(poseStack.last(), 3,0,0).setColor(0xFF000000).setOverlay(packedOverlay).setLight(packedLight);
-        vertexConsumer.addVertex(poseStack.last(), 3,3,0).setColor(0xFF000000).setOverlay(packedOverlay).setLight(packedLight);
-        vertexConsumer.addVertex(poseStack.last(), 0,3,0).setColor(0xFF000000).setOverlay(packedOverlay).setLight(packedLight);
+        vertexConsumer.addVertex(poseStack.last(), 0,0,0).setColor(0x7F000000).setOverlay(packedOverlay).setLight(packedLight); // render black rect
+        vertexConsumer.addVertex(poseStack.last(), 3,0,0).setColor(0x7F000000).setOverlay(packedOverlay).setLight(packedLight);
+        vertexConsumer.addVertex(poseStack.last(), 3,3,0).setColor(0x7F000000).setOverlay(packedOverlay).setLight(packedLight);
+        vertexConsumer.addVertex(poseStack.last(), 0,3,0).setColor(0x7F000000).setOverlay(packedOverlay).setLight(packedLight);
 
         poseStack.pushPose();
-        poseStack.translate(0,3,0);
+        poseStack.translate(0,3,0.001);
         poseStack.scale(1/16f, -1/16f, 1/16f);
         font.drawInBatch(Component.literal("Alchemy"), 0, 0, 0xFFFFFFFF, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, packedOverlay, packedLight);
         poseStack.popPose();
