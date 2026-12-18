@@ -8,127 +8,109 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import studios.versel.alchemy.block.ModBlocks;
 import studios.versel.alchemy.block.states.ModBlockProperties;
 
 public class AlchemyMenu extends AbstractContainerMenu {
+   private final BlockPos tablePosition;
+   private final ContainerData data;
+   private static final int VALUES_PER_PORT = 9;
 
-    private final BlockPos tablePosition;
-    private final ContainerData data;
+   public AlchemyMenu(int containerId, Inventory inventory, BlockPos tablePosition, ContainerData data) {
+      super((MenuType)ModMenus.ALCHEMY_MENU.get(), containerId);
+      this.tablePosition = tablePosition;
+      this.data = data;
+      this.addDataSlots(data);
+   }
 
-    // Server
-    public AlchemyMenu(
-            int containerId,
-            Inventory inventory,
-            BlockPos tablePosition,
-            ContainerData data
-    ) {
-        super(ModMenus.ALCHEMY_MENU.get(), containerId);
+   public AlchemyMenu(int containerId, Inventory inventory, FriendlyByteBuf buffer) {
+      this(containerId, inventory, buffer.readBlockPos(), new SimpleContainerData(29));
+   }
 
-        this.tablePosition = tablePosition;
-        this.data = data;
+   public BlockPos getTablePosition() {
+      return this.tablePosition;
+   }
 
-        addDataSlots(data);
-    }
+   public static BlockPos getLeftPortPos(BlockPos tablePos, Direction facing) {
+      return tablePos.relative(facing.getOpposite())
+         .relative(facing.getOpposite())
+         .relative(facing.getCounterClockWise())
+         .relative(facing.getCounterClockWise());
+   }
 
-    // Client
-    public AlchemyMenu(
-            int containerId,
-            Inventory inventory,
-            FriendlyByteBuf buffer
-    ) {
-        this( // Call server constructor with data received from byte buff
-                containerId,
-                inventory,
-                buffer.readBlockPos(),
-                new SimpleContainerData(18)
-        );
-    }
+   public static BlockPos getRightPortPos(BlockPos tablePos, Direction facing) {
+      return tablePos.relative(facing.getOpposite()).relative(facing.getOpposite()).relative(facing.getClockWise()).relative(facing.getClockWise());
+   }
 
-    public BlockPos getTablePosition() {
-        return tablePosition;
-    }
+   public static BlockPos getFuelPortPos(BlockPos tablePos, Direction facing) {
+      return tablePos.relative(facing.getOpposite()).relative(facing.getOpposite()).relative(facing.getOpposite()).relative(facing.getOpposite());
+   }
 
-    public static BlockPos getLeftPortPos(BlockPos tablePos, Direction facing) {
-        return tablePos
-                .relative(facing.getOpposite())
-                .relative(facing.getOpposite())
-                .relative(facing.getCounterClockWise())
-                .relative(facing.getCounterClockWise());
-    }
+   public int getFluidId(int port) {
+      this.validatePort(port);
+      return this.data.get(port * 9);
+   }
 
-    public static BlockPos getRightPortPos(BlockPos tablePos, Direction facing) {
-        return tablePos
-                .relative(facing.getOpposite())
-                .relative(facing.getOpposite())
-                .relative(facing.getClockWise())
-                .relative(facing.getClockWise());
-    }
+   public Fluid getFluid(int port) {
+      return (Fluid)BuiltInRegistries.FLUID.byId(this.getFluidId(port));
+   }
 
-    public static BlockPos getFuelPortPos(BlockPos tablePos, Direction facing) {
-        return tablePos
-                .relative(facing.getOpposite())
-                .relative(facing.getOpposite())
-                .relative(facing.getOpposite())
-                .relative(facing.getOpposite());
-    }
+   public long getFluidAmount(int port) {
+      this.validatePort(port);
+      return this.readLong(port * 9 + 1);
+   }
 
-    private static final int VALUES_PER_PORT = 9;
+   public long getCapacity(int port) {
+      this.validatePort(port);
+      return this.readLong(port * 9 + 5);
+   }
 
-    public int getFluidId(int port) {
-        validatePort(port);
-        return data.get(port * VALUES_PER_PORT);
-    }
+   private long readLong(int offset) {
+      return this.data.get(offset) & 65535
+         | (long)(this.data.get(offset + 1) & 65535) << 16
+         | (long)(this.data.get(offset + 2) & 65535) << 32
+         | (long)(this.data.get(offset + 3) & 65535) << 48;
+   }
 
-    public Fluid getFluid(int port) {
-        return BuiltInRegistries.FLUID.byId(getFluidId(port));
-    }
+   private void validatePort(int port) {
+      if (port < 0 || port > 2) {
+         throw new IndexOutOfBoundsException("Invalid port: " + port);
+      }
+   }
 
-    public long getFluidAmount(int port) {
-        validatePort(port);
-        return readLong(port * VALUES_PER_PORT + 1);
-    }
+   public int getProcessTime() {
+      return this.data.get(27);
+   }
 
-    public long getCapacity(int port) {
-        validatePort(port);
-        return readLong(port * VALUES_PER_PORT + 5);
-    }
+   public int getElapsedTicks() {
+      return this.data.get(28);
+   }
 
-    private long readLong(int offset) {
-        return ((long) (data.get(offset) & 0xFFFF))
-                | ((long) (data.get(offset + 1) & 0xFFFF) << 16)
-                | ((long) (data.get(offset + 2) & 0xFFFF) << 32)
-                | ((long) (data.get(offset + 3) & 0xFFFF) << 48);
-    }
+   public float getProgress() {
+      int processTime = this.getProcessTime();
+      return processTime <= 0 ? 0.0F : Math.min(1.0F, (float)this.getElapsedTicks() / processTime);
+   }
 
-    private void validatePort(int port) {
-        if (port < 0 || port > 1) {
-            throw new IndexOutOfBoundsException("Invalid port: " + port);
-        }
-    }
+   public boolean isProcessing() {
+      return this.getElapsedTicks() > 0;
+   }
 
-    @Override
-    public ItemStack quickMoveStack(Player player, int index) {
-        return ItemStack.EMPTY;
-    }
+   public ItemStack quickMoveStack(Player player, int index) {
+      return ItemStack.EMPTY;
+   }
 
-    @Override
-    public boolean stillValid(Player player) {
-        if (player.distanceToSqr(
-                tablePosition.getX() + 0.5,
-                tablePosition.getY() + 0.5,
-                tablePosition.getZ() + 0.5
-        ) > 64.0) {
-            return false;
-        }
-
-        BlockState state = player.level().getBlockState(tablePosition);
-
-        return state.is(ModBlocks.ALCHEMY_TABLE.get())
-                && state.getValue(ModBlockProperties.COMPLETED);
-    }
+   public boolean stillValid(Player player) {
+      if (player.distanceToSqr(this.tablePosition.getX() + 0.5, this.tablePosition.getY() + 0.5, this.tablePosition.getZ() + 0.5) > 64.0) {
+         return false;
+      } else {
+         BlockState state = player.level().getBlockState(this.tablePosition);
+         return state.is((Block)ModBlocks.ALCHEMY_TABLE.get()) && (Boolean)state.getValue(ModBlockProperties.COMPLETED);
+      }
+   }
 }

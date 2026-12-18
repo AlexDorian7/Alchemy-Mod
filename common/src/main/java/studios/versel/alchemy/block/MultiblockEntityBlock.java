@@ -9,100 +9,63 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.block.state.properties.Property;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import studios.versel.alchemy.block.states.ModBlockProperties;
 import studios.versel.alchemy.multiblock.MultiblockManager;
 
 public abstract class MultiblockEntityBlock extends BaseEntityBlock {
+   public MultiblockEntityBlock(Properties properties) {
+      super(properties);
+      this.registerDefaultState((BlockState)this.defaultBlockState().setValue(ModBlockProperties.COMPLETED, false));
+   }
 
-    public MultiblockEntityBlock(Properties properties) {
-        super(properties);
+   protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+      builder.add(new Property[]{ModBlockProperties.COMPLETED});
+   }
 
-        registerDefaultState(defaultBlockState()
-                .setValue(ModBlockProperties.COMPLETED, false));
-    }
+   @Nullable
+   public BlockState getStateForPlacement(BlockPlaceContext context) {
+      return (BlockState)this.defaultBlockState().setValue(ModBlockProperties.COMPLETED, false);
+   }
 
+   public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+      super.onPlace(state, level, pos, oldState, movedByPiston);
+      if (!oldState.is(this)) {
+         MultiblockManager.updateAround(level, pos);
+      }
+   }
 
+   protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+      super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+      MultiblockManager.updateAround(level, pos);
+   }
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ModBlockProperties.COMPLETED);
-    }
+   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+      super.onRemove(state, level, pos, newState, movedByPiston);
+      if (!newState.is(this)) {
+         this.onMultiblockRemoved(state, level, pos);
+      }
+   }
 
-    @Nullable
-    @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(ModBlockProperties.COMPLETED, false);
-    }
+   protected void onMultiblockRemoved(BlockState state, Level level, BlockPos pos) {
+      MultiblockManager.updateAround(level, pos);
+   }
 
-    @Override
-    public void onPlace(
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            BlockState oldState,
-            boolean movedByPiston
-    ) {
-        super.onPlace(state, level, pos, oldState, movedByPiston);
+   @NotNull
+   protected RenderShape getRenderShape(BlockState state) {
+      return state.getValue(ModBlockProperties.COMPLETED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+   }
 
-        if (!oldState.is(this)) {
-            MultiblockManager.updateAround(level, pos);
-        }
-    }
+   @Nullable
+   public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+      return null;
+   }
 
-    @Override
-    protected void neighborChanged(
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            Block neighborBlock,
-            BlockPos neighborPos,
-            boolean movedByPiston
-    ) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
-
-        MultiblockManager.updateAround(level, pos);
-    }
-
-    @Override
-    public void onRemove(
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            BlockState newState,
-            boolean movedByPiston
-    ) {
-        super.onRemove(state, level, pos, newState, movedByPiston);
-
-        if (!newState.is(this)) {
-            onMultiblockRemoved(state, level, pos);
-        }
-    }
-
-    protected void onMultiblockRemoved(
-            BlockState state,
-            Level level,
-            BlockPos pos
-    ) {
-        MultiblockManager.updateAround(level, pos);
-    }
-
-    @Override
-    protected @NotNull RenderShape getRenderShape(BlockState state) {
-        return state.getValue(ModBlockProperties.COMPLETED) ? RenderShape.INVISIBLE : RenderShape.MODEL;
-    }
-
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return null;
-    }
-
-    @Override
-    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
-        return adjacentState.is(this) ||
-                super.skipRendering(state, adjacentState, direction);
-    }
+   protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+      return adjacentState.is(this) || super.skipRendering(state, adjacentState, direction);
+   }
 }

@@ -2,6 +2,12 @@ architectury {
     common rootProject.enabled_platforms.split(',')
 }
 
+sourceSets.main.resources {
+    // Datagen output (run via the neoforge data run) is merged into the common
+    // resources so both loaders ship the same generated data.
+    srcDir 'src/generated/resources'
+}
+
 dependencies {
     // We depend on Fabric Loader here to use the Fabric @Environment annotations,
     // which get remapped to the correct annotations on each platform.

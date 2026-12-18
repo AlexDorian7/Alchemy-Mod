@@ -10,36 +10,33 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
-import studios.versel.alchemy.block.entity.AlchemyPortEntity;
 import studios.versel.alchemy.block.entity.FoundryPortEntity;
 import studios.versel.alchemy.block.states.ModBlockProperties;
 
 public class FoundryPort extends VisibleMultiblockEntityBlock {
-    public FoundryPort(Properties properties) {
-        super(properties);
+   public static final MapCodec<FoundryPort> CODEC = simpleCodec(FoundryPort::new);
 
-        registerDefaultState(defaultBlockState()
-                .setValue(ModBlockProperties.COMPLETED, false));
-    }
+   public FoundryPort(Properties properties) {
+      super(properties);
+      this.registerDefaultState((BlockState)this.defaultBlockState().setValue(ModBlockProperties.COMPLETED, false));
+   }
 
-    public static final MapCodec<FoundryPort> CODEC =
-            simpleCodec(FoundryPort::new);
+   protected MapCodec<? extends BaseEntityBlock> codec() {
+      return CODEC;
+   }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
+   @Nullable
+   @Override
+   public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+      return new FoundryPortEntity(pos, state);
+   }
 
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new FoundryPortEntity(pos, state);
-    }
-
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        return ((FoundryPortEntity) level.getBlockEntity(pos)).interactWithBucket(player, hand);
-    }
+   protected ItemInteractionResult useItemOn(
+      ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
+   ) {
+      return ((FoundryPortEntity)level.getBlockEntity(pos)).interactWithBucket(player, hand);
+   }
 }

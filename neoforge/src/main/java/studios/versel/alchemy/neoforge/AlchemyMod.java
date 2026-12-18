@@ -12,6 +12,7 @@ import studios.versel.alchemy.Constants;
 import studios.versel.alchemy.block.ModBlocks;
 import studios.versel.alchemy.block.entity.ModBlockEntities;
 import studios.versel.alchemy.client.ClientAlchemy;
+import studios.versel.alchemy.client.renderer.neoforge.NeoForgeAlchemyTableEntityRenderer;
 import studios.versel.alchemy.client.renderer.neoforge.NeoForgeFoundryBlockEntityRenderer;
 import studios.versel.alchemy.fluid.ModFluids;
 
@@ -29,6 +30,7 @@ public final class AlchemyMod {
     public void onClientSetup(FMLClientSetupEvent event) {
         ClientAlchemy.register();
         BlockEntityRenderers.register(ModBlockEntities.FOUNDRY.get(), NeoForgeFoundryBlockEntityRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.ALCHEMY_TABLE.get(), NeoForgeAlchemyTableEntityRenderer::new);
 
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.ALCHEMY_GLASS.get(), RenderType.CUTOUT);
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.LIQUID_STARLIGHT_FLUID_BLOCK.get(), RenderType.TRANSLUCENT);

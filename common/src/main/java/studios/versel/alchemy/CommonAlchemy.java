@@ -3,12 +3,14 @@ package studios.versel.alchemy;
 import studios.versel.alchemy.block.ModBlocks;
 import studios.versel.alchemy.block.entity.ModBlockEntities;
 import studios.versel.alchemy.creative.ModCreativeTabs;
+import studios.versel.alchemy.element.Elements;
 import studios.versel.alchemy.fluid.ModFluids;
 import studios.versel.alchemy.fluid.MoltenFluidEntries;
 import studios.versel.alchemy.item.ModItems;
 import studios.versel.alchemy.menu.ModMenus;
 import studios.versel.alchemy.multiblock.AlchemyStructure;
 import studios.versel.alchemy.multiblock.FoundryStructure;
+import studios.versel.alchemy.world.ModFeatures;
 
 // This class is part of the common project meaning it is shared between all supported loaders. Code written here can only
 // import and access the vanilla codebase, libraries used by vanilla, and optionally third party libraries that provide
@@ -22,6 +24,7 @@ public class CommonAlchemy {
     public static void init() {
 
         MoltenFluidEntries.register();
+        Elements.register();
 
         ModFluids.register();
         ModBlocks.register();
@@ -33,5 +36,8 @@ public class CommonAlchemy {
         // register multiblock structures
         AlchemyStructure.register();
         FoundryStructure.register();
+
+        // register world generation
+        ModFeatures.init();
     }
 }

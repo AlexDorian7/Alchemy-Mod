@@ -1,130 +1,114 @@
 package studios.versel.alchemy.fluid;
 
 import dev.architectury.fluid.FluidStack;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-
 import java.util.Optional;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.CompoundTag;
 
 public class FluidTank {
-    private final long capacity;
-    private final Optional<Runnable> changed;
-    private FluidStack fluid = FluidStack.empty();
+   private final long capacity;
+   private final Optional<Runnable> changed;
+   private FluidStack fluid = FluidStack.empty();
 
-    public FluidTank(long capacity, Optional<Runnable> changed) {
-        this.changed = changed;
-        if (capacity <= 0) {
-            throw new IllegalArgumentException("Capacity must be positive");
-        }
+   public FluidTank(long capacity, Optional<Runnable> changed) {
+      this.changed = changed;
+      if (capacity <= 0L) {
+         throw new IllegalArgumentException("Capacity must be positive");
+      } else {
+         this.capacity = capacity;
+      }
+   }
 
-        this.capacity = capacity;
-    }
+   public long getCapacity() {
+      return this.capacity;
+   }
 
-    public long getCapacity() {
-        return capacity;
-    }
+   public FluidStack getFluid() {
+      return this.fluid.copy();
+   }
 
-    public FluidStack getFluid() {
-        return fluid.copy();
-    }
+   public long getAmount() {
+      return this.fluid.getAmount();
+   }
 
-    public long getAmount() {
-        return fluid.getAmount();
-    }
+   public boolean isEmpty() {
+      return this.fluid.isEmpty();
+   }
 
-    public boolean isEmpty() {
-        return fluid.isEmpty();
-    }
+   public long fill(FluidStack resource, boolean simulate) {
+      if (resource.isEmpty()) {
+         return 0L;
+      } else if (!this.fluid.isEmpty() && !this.fluid.isFluidEqual(resource)) {
+         return 0L;
+      } else {
+         long accepted = Math.min(resource.getAmount(), this.capacity - this.fluid.getAmount());
+         if (accepted <= 0L) {
+            return 0L;
+         } else {
+            if (!simulate) {
+               if (this.fluid.isEmpty()) {
+                  this.fluid = resource.copyWithAmount(accepted);
+               } else {
+                  this.fluid.grow(accepted);
+               }
 
-    public long fill(FluidStack resource, boolean simulate) {
-        if (resource.isEmpty()) {
-            return 0;
-        }
-
-        if (!fluid.isEmpty() && !fluid.isFluidEqual(resource)) {
-            return 0;
-        }
-
-        long accepted = Math.min(
-                resource.getAmount(),
-                capacity - fluid.getAmount()
-        );
-
-        if (accepted <= 0) {
-            return 0;
-        }
-
-        if (!simulate) {
-            if (fluid.isEmpty()) {
-                fluid = resource.copyWithAmount(accepted);
-            } else {
-                fluid.grow(accepted);
+               this.onChanged();
             }
 
-            onChanged();
-        }
-        return accepted;
-    }
+            return accepted;
+         }
+      }
+   }
 
-    public FluidStack drain(long amount, boolean simulate) {
-        if (amount <= 0 || fluid.isEmpty()) {
-            return FluidStack.empty();
-        }
-
-        long drained = Math.min(amount, fluid.getAmount());
-        FluidStack result = fluid.copyWithAmount(drained);
-
-        if (!simulate) {
-            fluid.shrink(drained);
-
-            if (fluid.isEmpty()) {
-                fluid = FluidStack.empty();
+   public FluidStack drain(long amount, boolean simulate) {
+      if (amount > 0L && !this.fluid.isEmpty()) {
+         long drained = Math.min(amount, this.fluid.getAmount());
+         FluidStack result = this.fluid.copyWithAmount(drained);
+         if (!simulate) {
+            this.fluid.shrink(drained);
+            if (this.fluid.isEmpty()) {
+               this.fluid = FluidStack.empty();
             }
 
-            onChanged();
-        }
+            this.onChanged();
+         }
 
-        return result;
-    }
+         return result;
+      } else {
+         return FluidStack.empty();
+      }
+   }
 
-    public void setFluid(FluidStack fluid) {
-        if (fluid.isEmpty()) {
-            this.fluid = FluidStack.empty();
-            onChanged();
-            return;
-        }
+   public void setFluid(FluidStack fluid) {
+      if (fluid.isEmpty()) {
+         this.fluid = FluidStack.empty();
+         this.onChanged();
+      } else if (fluid.getAmount() > this.capacity) {
+         throw new IllegalArgumentException("Fluid exceeds tank capacity");
+      } else {
+         this.fluid = fluid.copy();
+         this.onChanged();
+      }
+   }
 
-        if (fluid.getAmount() > capacity) {
-            throw new IllegalArgumentException("Fluid exceeds tank capacity");
-        }
+   public void writeNbt(Provider provider, CompoundTag tag) {
+      if (!this.fluid.isEmpty()) {
+         tag.put("Fluid", this.fluid.write(provider, new CompoundTag()));
+      }
+   }
 
-        this.fluid = fluid.copy();
-        onChanged();
-    }
+   public void readNbt(Provider provider, CompoundTag tag) {
+      if (!tag.contains("Fluid", 10)) {
+         this.fluid = FluidStack.empty();
+      } else {
+         this.fluid = (FluidStack)FluidStack.read(provider, tag.getCompound("Fluid")).orElseThrow();
+         if (this.fluid.getAmount() > this.capacity) {
+            this.fluid = this.fluid.copyWithAmount(this.capacity);
+         }
+      }
+   }
 
-    public void writeNbt(HolderLookup.Provider provider, CompoundTag tag) {
-        if (fluid.isEmpty()) {
-            return;
-        }
-
-        tag.put("Fluid", fluid.write(provider, new CompoundTag()));
-    }
-
-    public void readNbt(HolderLookup.Provider provider, CompoundTag tag) {
-        if (!tag.contains("Fluid", Tag.TAG_COMPOUND)) {
-            fluid = FluidStack.empty();
-            return;
-        }
-
-        fluid = FluidStack.read(provider, tag.getCompound("Fluid")).orElseThrow();
-
-        if (fluid.getAmount() > capacity) {
-            fluid = fluid.copyWithAmount(capacity);
-        }
-    }
-
-    private void onChanged() {
-        changed.ifPresent(Runnable::run);
-    }
+   private void onChanged() {
+      this.changed.ifPresent(Runnable::run);
+   }
 }
