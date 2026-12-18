@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 /**
  * Fix a bug in Architectury that failed to register fluids
  * <p>
- * See also <a href="github.com/architectury/architectury-api/issues/551">github.com/architectury/architectury-api/issues/551</a>
+ * See also <a href="https://github.com/architectury/architectury-api/issues/551">github.com/architectury/architectury-api/issues/551</a>
  */
 @EventBusSubscriber(
         modid = Constants.MOD_ID,
@@ -33,6 +33,10 @@ public final class ModFluidClientExtensions {
         Set<FluidType> registeredTypes = new HashSet<>();
 
         for (RegistrySupplier<Fluid> fluid : ModFluids.FLUIDS) {
+            if (!fluid.isPresent()) {
+                Constants.LOG.info("Failed to register fluid extensions for " + fluid);
+//                continue;
+            }
             Fluid instance = fluid.get();
 
             if (!(instance instanceof ArchitecturyFlowingFluid.Source)) {

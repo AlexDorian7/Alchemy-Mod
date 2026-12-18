@@ -13,6 +13,7 @@ import studios.versel.alchemy.element.Mineral;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
+import java.util.function.Supplier;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
@@ -42,6 +43,13 @@ public class ModTextureProvider implements DataProvider {
             "material_block_template_4"
     };
 
+    private static final String[] MATERIAL_STONE_TEMPLATES = {
+            "material_stone_template_1",
+            "material_stone_template_2",
+            "material_stone_template_3",
+            "material_stone_template_4"
+    };
+
     private final PackOutput output;
     private final ExistingFileHelper existingFileHelper;
     /**
@@ -68,6 +76,13 @@ public class ModTextureProvider implements DataProvider {
     }
 
     private void generateAll(CachedOutput cache) {
+        // Mineral fallback blocks first: tinted template with the mineral's
+        // natural color. Several elements can share one stone, so the mineral
+        // owns its texture - the element loop below then skips it.
+        for (Mineral mineral : Mineral.getRegistry()) {
+            mineralBlockTexture(cache, mineral, mineral.color());
+        }
+
         for (Element element : Element.getRegistry()) {
             int color = element.color();
             // Raw content uses the oxidized color (rust for iron, green for
@@ -80,14 +95,6 @@ public class ModTextureProvider implements DataProvider {
 
             ingotTexture(cache, element.ingot().get(), color);
             rawItemTexture(cache, element.rawItem().get(), color, oxidizedColor);
-        }
-
-        // Mineral fallback blocks: real registered blocks, need a texture
-        // (placeholder flat stone gray until real art is added).
-        for (Mineral mineral : Mineral.getRegistry()) {
-            if (mineral.ownBlock() != null) {
-                blockTexture(cache, mineral.ownBlock().get(), 0xFF7F7F7F);
-            }
         }
     }
 
@@ -103,6 +110,26 @@ public class ModTextureProvider implements DataProvider {
             return;
         }
         String template = MATERIAL_TEMPLATES[Math.abs(deterministicSeed(element.name())) % MATERIAL_TEMPLATES.length];
+        writeTintedTemplate(cache, "block", key.getPath(), template, color);
+    }
+
+    /** mineral blocks: tinted template chosen deterministically per element. */
+    private void mineralBlockTexture(CachedOutput cache, Mineral mineral, int color) {
+        Supplier<Block> ownBlock = mineral.ownBlock();
+        if (ownBlock == null) {
+            // Mineral resolved to a vanilla/Create block - no fallback block to texture.
+            return;
+        }
+        Block block = ownBlock.get();
+        if (block == null) {
+            return;
+        }
+        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
+        if (!key.getNamespace().equals(Constants.MOD_ID)) {
+            // Vanilla/Create blocks have real textures already.
+            return;
+        }
+        String template = MATERIAL_STONE_TEMPLATES[Math.abs(deterministicSeed(mineral.name())) % MATERIAL_STONE_TEMPLATES.length];
         writeTintedTemplate(cache, "block", key.getPath(), template, color);
     }
 

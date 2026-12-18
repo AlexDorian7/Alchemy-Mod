@@ -105,16 +105,6 @@ public final class ModBlocks {
       "raw_mithril_block", () -> new Block(Properties.of().mapColor(MapColor.COLOR_CYAN).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(5.0F, 6.0F))
    );
 
-   public static final RegistrySupplier<MoltenLiquidBlock> MOLTEN_MITHRIL_FLUID_BLOCK = BLOCKS.register(
-      "molten_mithril", () -> new MoltenLiquidBlock(
-         ModFluids.MOLTEN_MITHRIL_STILL,
-         RAW_MITHRIL_BLOCK,
-         Properties.of().liquid().noLootTable().noCollission().replaceable()
-            .pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY)
-            .mapColor(MapColor.COLOR_CYAN).strength(100).lightLevel(state -> 15)
-      )
-   );
-
    private ModBlocks() {
    }
 }

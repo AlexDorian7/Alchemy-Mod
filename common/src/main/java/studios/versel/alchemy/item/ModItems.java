@@ -30,7 +30,7 @@ public class ModItems {
    public static final RegistrySupplier<BlockItem> LIQUID_STARLIGHT = item("liquid_starlight", blockItem(ModBlocks.LIQUID_STARLIGHT_FLUID_BLOCK));
 
    public static Function<Properties, BlockItem> blockItem(RegistrySupplier<? extends Block> block) {
-      return properties -> new BlockItem((Block)block.get(), properties);
+      return properties -> new BlockItem(block.get(), properties);
    }
 
    public static Function<Properties, ArchitecturyBucketItem> bucketItem(RegistrySupplier<? extends Fluid> fluid) {
@@ -40,9 +40,6 @@ public class ModItems {
    public static <T extends Item> RegistrySupplier<T> item(String name, Function<Properties, T> factory) {
       return ITEMS.register(name, () -> factory.apply(new Properties()));
    }
-
-   public static final RegistrySupplier<ArchitecturyBucketItem> MOLTEN_MITHRIL_BUCKET = item("molten_mithril_bucket", bucketItem(ModFluids.MOLTEN_MITHRIL_STILL));
-   public static final RegistrySupplier<BlockItem> MOLTEN_MITHRIL = item("molten_mithril", blockItem(ModBlocks.MOLTEN_MITHRIL_FLUID_BLOCK));
 
    public static void register() {
       ITEMS.register();

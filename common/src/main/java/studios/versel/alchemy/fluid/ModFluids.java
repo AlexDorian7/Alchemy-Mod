@@ -7,7 +7,6 @@ import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.material.Fluid;
-import studios.versel.alchemy.fluid.MoltenMithrilFluidAttributes;
 
 public final class ModFluids {
    public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create("alchemy", Registries.FLUID);
@@ -20,28 +19,12 @@ public final class ModFluids {
    );
 
    private static Fluid getFlowingLiquidStarlight() {
-      return (Fluid)LIQUID_STARLIGHT_FLOWING.get();
+      return LIQUID_STARLIGHT_FLOWING.get();
    }
 
    private static Fluid getStillLiquidStarlight() {
-      return (Fluid)LIQUID_STARLIGHT_STILL.get();
+      return LIQUID_STARLIGHT_STILL.get();
    }
-
-   private static Fluid getFlowingMithril() {
-      return (Fluid)MOLTEN_MITHRIL_FLOWING.get();
-   }
-
-   private static Fluid getStillMithril() {
-      return (Fluid)MOLTEN_MITHRIL_STILL.get();
-   }
-
-   public static final ArchitecturyFluidAttributes MOLTEN_MITHRIL_ATTRIBUTES = new MoltenMithrilFluidAttributes(
-      ModFluids::getFlowingMithril, ModFluids::getStillMithril
-   );
-   public static final RegistrySupplier<Source> MOLTEN_MITHRIL_STILL = FLUIDS.register("molten_mithril", () -> new Source(MOLTEN_MITHRIL_ATTRIBUTES));
-   public static final RegistrySupplier<Flowing> MOLTEN_MITHRIL_FLOWING = FLUIDS.register(
-      "flowing_molten_mithril", () -> new Flowing(MOLTEN_MITHRIL_ATTRIBUTES)
-   );
 
    public static void register() {
       FLUIDS.register();

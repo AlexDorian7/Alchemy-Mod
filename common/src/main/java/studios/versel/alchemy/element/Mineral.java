@@ -20,14 +20,16 @@ public final class Mineral {
    private final String name;
    private final float hardness;
    private final float blastResistance;
+   private final int color;
    private final Optional<Supplier<Block>> block;
    @Nullable
    private final Supplier<Block> ownBlock;
 
-   private Mineral(String name, float hardness, float blastResistance, Optional<Supplier<Block>> block) {
+   private Mineral(String name, float hardness, float blastResistance, int color, Optional<Supplier<Block>> block) {
       this.name = name;
       this.hardness = hardness;
       this.blastResistance = blastResistance;
+      this.color = color;
       if (block.isPresent() && block.get().get() != null) {
          this.block = block;
          this.ownBlock = null;
@@ -63,8 +65,8 @@ public final class Mineral {
       return block;
    }
 
-   public static Mineral register(String name, float hardness, float blastResistance, @Nullable Supplier<Block> existingBlock) {
-      Mineral mineral = new Mineral(name, hardness, blastResistance, Optional.ofNullable(existingBlock));
+   public static Mineral register(String name, float hardness, float blastResistance, int color, @Nullable Supplier<Block> existingBlock) {
+      Mineral mineral = new Mineral(name, hardness, blastResistance, color, Optional.ofNullable(existingBlock));
       registry.add(mineral);
       return mineral;
    }
@@ -79,6 +81,10 @@ public final class Mineral {
 
    public float blastResistance() {
       return this.blastResistance;
+   }
+
+   public int color() {
+      return this.color;
    }
 
    public Optional<Supplier<Block>> block() {
@@ -107,7 +113,7 @@ public final class Mineral {
 
    @Override
    public String toString() {
-      return "Mineral[name=" + this.name + ", hardness=" + this.hardness + ", blastResistance=" + this.blastResistance + ", block=" + this.block + "]";
+      return "Mineral[name=" + this.name + ", hardness=" + this.hardness + ", blastResistance=" + this.blastResistance + ", color=" + Integer.toHexString(this.color) + ", block=" + this.block + "]";
    }
 
    public static List<Mineral> getRegistry() {

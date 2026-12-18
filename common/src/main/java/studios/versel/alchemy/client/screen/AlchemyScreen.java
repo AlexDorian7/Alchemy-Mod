@@ -50,8 +50,8 @@ public class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
       if (Minecraft.getInstance().level.getBlockEntity(((AlchemyMenu)this.menu).getTablePosition()) instanceof AlchemyTableEntity table) {
          ItemStack stack = table.getItem(0);
          if (!stack.isEmpty()) {
-            graphics.fill(x - 1, y - 1, x + 17, y + 17, -14671840);
-            graphics.renderOutline(x - 1, y - 1, 18, 18, -16777216);
+            graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF202020);
+            graphics.renderOutline(x - 1, y - 1, 18, 18, 0xFF000000);
             graphics.renderItem(stack, x, y);
             graphics.renderItemDecorations(this.font, stack, x, y);
          }
@@ -60,16 +60,16 @@ public class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
 
    private void renderProgress(GuiGraphics graphics, int x, int y, int width) {
       int height = 12;
-      graphics.fill(x, y, x + width, y + height, -13619152);
+      graphics.fill(x, y, x + width, y + height, 0xFF303030);
       float progress = ((AlchemyMenu)this.menu).getProgress();
       if (((AlchemyMenu)this.menu).isProcessing()) {
          int fillWidth = Math.round((width - 2) * progress);
          if (fillWidth > 0) {
-            graphics.fill(x + 1, y + 1, x + 1 + fillWidth, y + height - 1, -11141291);
+            graphics.fill(x + 1, y + 1, x + 1 + fillWidth, y + height - 1, 0xFF55FF55);
          }
       }
 
-      graphics.renderOutline(x, y, width, height, -16777216);
+      graphics.renderOutline(x, y, width, height, 0xFF000000);
       String text = ((AlchemyMenu)this.menu).isProcessing() ? (int)(progress * 100.0F) + "%" : "Idle";
       graphics.drawCenteredString(this.font, text, x + width / 2, y + (height - 8) / 2 + 1, 16777215);
    }
@@ -128,7 +128,7 @@ public class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
    private void renderTank(GuiGraphics graphics, int port, int x, int y) {
       long amount = ((AlchemyMenu)this.menu).getFluidAmount(port);
       long capacity = ((AlchemyMenu)this.menu).getCapacity(port);
-      graphics.fill(x, y, x + 32, y + 128, -13619152);
+      graphics.fill(x, y, x + 32, y + 128, 0xFF303030);
       if (amount > 0L && capacity > 0L) {
          float percentage = Math.min(1.0F, (float)amount / (float)capacity);
          int fillHeight = Math.round(128.0F * percentage);
@@ -170,7 +170,7 @@ public class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
          }
       }
 
-      graphics.renderOutline(x, y, 32, 128, -16777216);
+      graphics.renderOutline(x, y, 32, 128, 0xFF000000);
    }
 
    private void renderTiledFluid(GuiGraphics graphics, TextureAtlasSprite sprite, int x, int y, int width, int height) {

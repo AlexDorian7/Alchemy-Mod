@@ -12,7 +12,7 @@ public class LiquidStarlightFluidAttributes extends SimpleArchitecturyFluidAttri
       super(flowingFluid, sourceFluid);
       this.blockSupplier(() -> ModBlocks.LIQUID_STARLIGHT_FLUID_BLOCK)
          .bucketItemSupplier(() -> ModItems.asItem(ModItems.LIQUID_STARLIGHT_BUCKET))
-         .color(-8453889)
+         .color(0xFF7F00FF)
          .convertToSource(false)
          .flowingTexture(ResourceLocation.fromNamespaceAndPath("alchemy", "block/liquid_starlight_still"))
          .sourceTexture(ResourceLocation.fromNamespaceAndPath("alchemy", "block/liquid_starlight_still"));
